@@ -1,0 +1,3 @@
+# Placeholder so Git tracks this directory. The real SQLite file created
+# here (backend/data/knowflow.db) is excluded by ../../.gitignore and is
+# never committed.
