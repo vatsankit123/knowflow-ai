@@ -891,7 +891,66 @@ for the final demo still open (human-director action).
 
 ---
 
-## Upcoming (not yet started)
+## Phase 11-13 — Frontend, Integration & Quality, Documentation (TASK-008, TASK-009, TASK-010)
 
-- Phase 5 remaining: AI Retrieval, Frontend, Integration & Quality,
-  Documentation & Presentation (per `tasks/TASK-007`..`TASK-010`).
+**Date:** 2026-12-08
+**Status:** Implemented and validated; awaiting human review of the pull request.
+
+**Process note (honest record).** The repository already contained TASK-007
+(Knowledge Agent: `agent_service`, `retrieval_service`, `test_agent.py`, 94
+passing tests at the start of this session), but the log has no TASK-007
+entry. No entry was invented here; it should be added by whoever approved that
+task. TASK-008, TASK-009 and TASK-010 were done together in one session at the
+project owner's request ("complete tasks 8-10 and raise a PR"), not one at a
+time with a separate approval gate between them. The pull request is the
+approval point for all three. This session ran in a Claude cloud workspace
+working on a clone, not in VS Code; the PowerShell hook scripts could not be
+executed there (no `pwsh`), so their underlying commands were run directly.
+
+### TASK-008 — Frontend
+
+- Replaced the Vite template with the full React app: routes `/login`,
+  `/articles`, `/articles/:id`, `/articles/new`, `/articles/:id/edit`,
+  `/articles/:id/versions`, `/categories`, `/ask-ai`; Axios client with bearer
+  interceptor (ADR-004), auth provider, protected routes with cosmetic role
+  gates, navbar, and all pages listed in the task.
+- Additions beyond the task's file list (necessary adjacent): `api/endpoints.js`,
+  `auth/authContext.js` and `auth/useAuth.js` (split so the react-refresh lint
+  rule passes), `hooks/useApiData.js`, `components/Feedback.jsx`,
+  `components/MarkdownLite.jsx` (safe renderer, no raw HTML), `components/AppLayout.jsx`,
+  `pages/NotFoundPage.jsx`, `utils/format.js`, `frontend/.env.example`, a new favicon.
+  Removed unused Vite scaffold files.
+- Decision: article content and agent answers are rendered through React
+  elements, never `dangerouslySetInnerHTML`.
+- Defect found by the browser run and fixed: after logout the next sign-in was
+  redirected to the previous user's page (`AuthContext`/`ProtectedRoute`).
+- Results: `npm run lint` clean; `npm run build` succeeds; 19/19 steps of the
+  scripted browser walkthrough pass against the real backend.
+
+### TASK-009 — Integration and Quality
+
+- Full backend run: **99 passed** (94 at the start, +5 added here). `ruff format
+  --check` and `ruff check` clean. Frontend lint and build pass.
+- Added tests for gaps: `test_journey.py` (AC-032), `test_error_handling.py`
+  (SEC-006), `test_security_controls.py` (SEC-001, SEC-008).
+- Fixed the deferred `on_event` deprecation by switching `main.py` to a FastAPI
+  `lifespan` handler.
+- Review: no Critical or High findings; three Medium and six Low items recorded
+  in `evidence/review-report.md` (not fixed, out of scope for this task).
+- Wrote `evidence/review-report.md`, `evidence/validation-report.md`,
+  `evidence/requirement-results.md`; updated `specs/006-requirement-traceability.md`
+  (73 requirements: 69 Passing, 2 Partial, 2 Not Applicable).
+- Open items: NFR-007 partial, NFR-009 not human-timed, the strong
+  `JWT_SECRET_KEY` for the final demo, and one run of the `.ps1` scripts on Windows.
+
+### TASK-010 — Documentation and Presentation
+
+- Replaced the README stub with the 26-section README; added `docs/architecture.md`,
+  `docs/database-design.md`, `docs/api-overview.md`, `docs/demo-script.md`,
+  `docs/presentation-outline.md` (Mermaid diagrams included); rewrote
+  `frontend/README.md`.
+- Verified: all internal links resolve; `init_db`, `seed`, `python run.py`, tests,
+  lint and build were run as documented. Agentic-tooling statements follow
+  `AGENTS.md` (no native hooks/skills/multi-agent platform claimed).
+
+**Pending:** Human review and approval of the pull request. This is the final task.
