@@ -1,16 +1,49 @@
-# React + Vite
+# KnowFlow AI — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite single-page app (JavaScript, plain CSS) for the KnowFlow AI backend.
+It talks to the real API; there is no mocked data.
 
-Currently, two official plugins are available:
+## Run
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+cd frontend
+npm install
+npm run dev        # http://localhost:5173 (start the backend first)
+npm run lint
+npm run build
+```
 
-## React Compiler
+The API base URL defaults to `http://localhost:8000/api/v1`. Override it with
+`VITE_API_BASE_URL` in `frontend/.env` (see `.env.example`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Routes
 
-## Expanding the ESLint configuration
+| Route | Page | Who sees it |
+|---|---|---|
+| `/login` | Login (demo quick-fill buttons in development builds only) | everyone |
+| `/articles` | List with search, category/tag/status filters, pagination | signed in |
+| `/articles/:id` | Detail with role-based actions | signed in |
+| `/articles/new`, `/articles/:id/edit` | Create / edit form (Save draft, Publish) | ADMIN, EDITOR |
+| `/articles/:id/versions` | Version list and read-only snapshots | ADMIN, EDITOR |
+| `/categories` | Create, edit, deactivate | ADMIN |
+| `/ask-ai` | Knowledge Agent question and cited sources | signed in |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Role-based hiding of buttons and routes is **cosmetic**. The backend enforces
+every permission, so bypassing the UI gains nothing.
+
+## Structure
+
+```
+src/
+  api/        client.js (Axios + bearer interceptor, error helper), endpoints.js
+  auth/       AuthProvider, useAuth hook (token in localStorage, ADR-004)
+  routes/     ProtectedRoute
+  pages/      one file per route
+  components/ NavBar, AppLayout, Feedback (spinner, errors, badges), MarkdownLite
+  hooks/      useApiData (loading / error / reload)
+  styles/     base.css, layout.css, components.css
+  utils/      date, tag and preview helpers
+```
+
+Article content is rendered by `MarkdownLite`, which builds React elements and
+never injects raw HTML. The auth token and Authorization header are never logged.

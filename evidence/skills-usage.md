@@ -263,3 +263,29 @@ used").
   `article_versions` rows and unchanged `version_number` after the 409.
 - Outcome: **Passed.**
 
+### 2026-12-08 — `rbac-security-reviewer` — TASK-009 (whole backend)
+
+- Followed the skill's checklist by reading every route file, the dependency
+  guards and the article/version/agent services; produced the endpoint x role
+  matrix in `evidence/review-report.md` section 1 and mapped each row to a
+  passing test. No Critical/High findings; Medium and Low items recorded.
+- Outcome: **Passed.** (Applied by hand as a checklist; not a native skill.)
+
+### 2026-12-08 — `grounded-retrieval-builder` — TASK-009 (end-to-end checklist)
+
+- Checked `retrieval_service` and `agent_service` against the checklist:
+  PUBLISHED-and-not-deleted index source, no answer map, threshold, read-only,
+  no-LLM operation; each point tied to a passing test. Found M-1 (non-atomic
+  index swap under concurrency), recorded but not changed.
+- Outcome: **Passed with one Medium note.**
+
+### 2026-12-08 — `acceptance-test-generator` — TASK-009
+
+- Compared AC-001..AC-032 with the test suite. AC-032, SEC-006 and SEC-001/SEC-008
+  had no direct tests; added `test_journey.py`, `test_error_handling.py` and
+  `test_security_controls.py`. AC-006..AC-021 are covered by tests that carry
+  `TEST-###` IDs rather than `AC-###`; mapped by reading them (see
+  `evidence/requirement-results.md`).
+- Validation executed: `pytest app/tests -q` **99 passed**.
+- Outcome: **Passed.**
+

@@ -6,6 +6,8 @@ TASK-003 (auth), per design/api-design.md.
 """
 
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
@@ -35,7 +37,16 @@ from app.database.session import get_db
 configure_logging()
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="KnowFlow AI", version="0.1.0")
+APP_VERSION = "0.1.0"
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    logger.info("startup_complete service=KnowFlow-AI version=%s", APP_VERSION)
+    yield
+
+
+app = FastAPI(title="KnowFlow AI", version=APP_VERSION, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -99,11 +110,6 @@ async def handle_app_error(request: Request, exc: AppError) -> JSONResponse:
 async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.exception("unhandled_exception path=%s", request.url.path)
     return _error_response(500, "INTERNAL_ERROR", "An unexpected error occurred.")
-
-
-@app.on_event("startup")
-async def on_startup() -> None:
-    logger.info("startup_complete service=KnowFlow-AI version=%s", app.version)
 
 
 @app.get("/")
